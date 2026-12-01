@@ -30,7 +30,9 @@ alter table public.jobs
   add column if not exists job_params jsonb not null default '{}'::jsonb,
   add column if not exists job_step text,
   add column if not exists job_cursor jsonb not null default '{}'::jsonb,
-  add column if not exists job_error text;
+  add column if not exists job_error text,
+  -- Consecutive worker invocations that started a step without finishing one
+  add column if not exists job_stalls integer not null default 0;
 
 -- Kick the worker. pg_net requests are sent after the calling transaction
 -- commits, so this is safe to call from inside enqueue_job().
@@ -93,7 +95,8 @@ begin
      set job_params = coalesce(_params, '{}'::jsonb),
          job_step = null,
          job_cursor = '{}'::jsonb,
-         job_error = null
+         job_error = null,
+         job_stalls = 0
    where id = _job_id;
 
   perform pgmq.send('jobs', jsonb_build_object('job_id', _job_id));
