@@ -339,6 +339,8 @@ const main = async (options) => {
   await ensureBucket(supabase, 'documents');
   await ensureBucket(supabase, 'jobs');
 
+  await setJobWorkerUrl(supabase);
+
   // Make sure we have a DEFAULT_CONTEXT tag_definition
   const tagCreateResp = await supabase.from('tag_definitions').upsert({
     id: process.env.DEFAULT_CONTEXT_ID,
@@ -378,6 +380,33 @@ const ensureBucket = async (supabase, id) => {
     process.exitCode = 1;
     console.error(`Failed to create ${id} bucket: `, error);
   }
+};
+
+const setJobWorkerUrl = async (supabase) => {
+  let url = process.env.JOB_WORKER_URL;
+
+  if (!url) {
+    const host = new URL(process.env.SUPABASE_HOST);
+
+    // From inside the local database container, localhost is the container
+    // itself. seed.sql sets the right URL for local development.
+    if (['localhost', '127.0.0.1', '0.0.0.0'].includes(host.hostname)) {
+      console.info('Local SUPABASE_HOST: leaving job worker URL as seeded');
+      return;
+    }
+
+    url = `${process.env.SUPABASE_HOST.replace(/\/+$/, '')}/functions/v1/process-job`;
+  }
+
+  const { error } = await supabase.rpc('set_job_worker_url', { _url: url });
+
+  if (error) {
+    process.exitCode = 1;
+    console.error('Failed to set job worker URL: ', error);
+    return;
+  }
+
+  console.info(`Job worker URL: ${url}`);
 };
 
 const optionDefinitions = [

@@ -12,8 +12,8 @@
 --      saved cursor once their lease expires.
 --
 -- The worker URL lives in Vault so the same migration works on supabase.com
--- and self-hosted installs:
---   select vault.create_secret('<url>/functions/v1/process-job', 'job_worker_url');
+-- and self-hosted installs. create-default-groups.js sets it through
+-- set_job_worker_url() on deploy; seed.sql sets it for local development.
 
 create extension if not exists pgmq;
 create extension if not exists pg_net with schema extensions;
@@ -64,6 +64,34 @@ end;
 $$;
 
 revoke execute on function public.invoke_job_worker() from public, anon, authenticated;
+
+-- Create or update the worker URL in Vault. Called by create-default-groups.js
+-- with the service key, so deploys need no manual SQL.
+create or replace function public.set_job_worker_url(_url text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  _id uuid;
+begin
+  if _url is null or _url = '' then
+    raise exception 'job worker url must not be empty';
+  end if;
+
+  select id into _id from vault.secrets where name = 'job_worker_url';
+
+  if _id is null then
+    perform vault.create_secret(_url, 'job_worker_url');
+  else
+    perform vault.update_secret(_id, _url);
+  end if;
+end;
+$$;
+
+revoke execute on function public.set_job_worker_url(text) from public, anon, authenticated;
+grant execute on function public.set_job_worker_url(text) to service_role;
 
 -- Called by the client after creating (and for imports, uploading) a job.
 create or replace function public.enqueue_job(_job_id uuid, _params jsonb default '{}'::jsonb)
