@@ -101,7 +101,8 @@ BEGIN
         is_open_join,
         is_open_edit,
         is_locked,
-        document_view_right
+        document_view_right,
+        custom_css
     )
     SELECT
         id,
@@ -115,7 +116,8 @@ BEGIN
         is_open_join,
         is_open_edit,
         is_locked,
-        document_view_right::varchar::public.document_view_type
+        document_view_right::varchar::public.document_view_type,
+        custom_css
       FROM z_projects
      WHERE z_projects.import_id = _import_id
     ;

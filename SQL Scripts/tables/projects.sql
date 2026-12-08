@@ -11,7 +11,8 @@ CREATE TABLE
         is_open_join BOOLEAN DEFAULT FALSE,
         is_open_edit BOOLEAN DEFAULT FALSE,
         is_locked    BOOLEAN DEFAULT FALSE,
-        document_view_right DOCUMENT_VIEW_TYPE DEFAULT 'closed'
+        document_view_right DOCUMENT_VIEW_TYPE DEFAULT 'closed',
+        custom_css TEXT CONSTRAINT projects_custom_css_length CHECK (char_length(custom_css) <= 200000)
     );
 
 -- Changes 04/21/23 --
@@ -44,3 +45,10 @@ ADD COLUMN is_locked BOOLEAN DEFAULT FALSE;
 -- Changes 10/18/24
 ALTER TABLE public.projects
 ADD COLUMN document_view_right DOCUMENT_VIEW_TYPE DEFAULT 'closed';
+
+-- Changes 12/8/26
+ALTER TABLE public.projects
+ADD COLUMN custom_css TEXT;
+
+ALTER TABLE public.projects
+ADD CONSTRAINT projects_custom_css_length CHECK (char_length(custom_css) <= 200000);
