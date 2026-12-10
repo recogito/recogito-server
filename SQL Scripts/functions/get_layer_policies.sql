@@ -11,7 +11,7 @@ $body$
 DECLARE
     _project_id uuid;
 BEGIN
-    SELECT INTO _project_id l.project_id FROM public.layers l WHERE l.id = layer_id;
+    SELECT INTO _project_id l.project_id FROM public.layers l WHERE l.id = _layer_id;
     RETURN QUERY SELECT gu.user_id, pg.layer_id, p.table_name, p.operation
                  FROM public.layer_groups pg
                           INNER JOIN public.group_users gu
