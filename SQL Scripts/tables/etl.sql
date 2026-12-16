@@ -403,3 +403,6 @@ alter table "recogito_etl"."z_documents" add column "new_id" uuid;
 
 -- changes 09/22/2026 --
 alter table "recogito_etl"."z_annotations" add column "motivation" varchar;
+
+-- changes 12/08/2026 --
+alter table "recogito_etl"."z_projects" add column "custom_css" text;

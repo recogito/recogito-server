@@ -77,3 +77,8 @@ url = ""
 
 [analytics]
 enabled = false
+
+# Job worker for project import/export (see migration 20261201120000_job_queue).
+# Called by pg_net with no JWT; it only drains the jobs queue.
+[functions.process-job]
+verify_jwt = false

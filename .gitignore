@@ -9,3 +9,4 @@ node_modules
 priivate-scripts
 hold
 /supabase/functions/*
+!/supabase/functions/process-job

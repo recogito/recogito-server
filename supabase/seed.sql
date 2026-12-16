@@ -124,3 +124,6 @@ ADD CONSTRAINT role_policies_policy_id_fkey FOREIGN KEY (policy_id) REFERENCES p
 
 SET
     CLIENT_MIN_MESSAGES TO NOTICE;
+
+SELECT vault.create_secret('http://kong:8000/functions/v1/process-job', 'job_worker_url')
+WHERE NOT EXISTS (SELECT 1 FROM vault.secrets WHERE name = 'job_worker_url');
