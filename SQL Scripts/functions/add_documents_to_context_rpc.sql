@@ -9,6 +9,7 @@ DECLARE
     _document_id uuid;
     _restored_count int;
     _archived_ids text;
+    _outside_ids text;
 BEGIN
     -- Find the project for this context  
     SELECT p.id INTO _project_id FROM public.projects p 
@@ -36,6 +37,21 @@ BEGIN
 
     IF _archived_ids IS NOT NULL THEN
         RAISE EXCEPTION 'cannot add archived document(s) to context %: %', _context_id, _archived_ids;
+    END IF;
+
+    -- Refuse documents that aren't in the project
+    SELECT string_agg(ids.id::text, ', ') INTO _outside_ids
+      FROM unnest(_document_ids) AS ids(id)
+      WHERE NOT EXISTS (
+          SELECT 1 FROM public.project_documents pd
+          WHERE pd.project_id = _project_id
+            AND pd.document_id = ids.id
+            AND pd.is_archived IS FALSE
+      );
+
+    IF _outside_ids IS NOT NULL THEN
+        RAISE EXCEPTION 'document(s) not in project %: %', _project_id, _outside_ids
+            USING ERRCODE = '42501';
     END IF;
 
     -- Iterate through the document ids
