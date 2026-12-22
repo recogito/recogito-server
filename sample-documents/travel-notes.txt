@@ -1,9 +1,0 @@
-TRAVEL NOTES (sample text)
-
-Day 1. We left Athens at dawn and followed the coast road to Corinth. The harbour was crowded with ships from Syracuse and Alexandria.
-
-Day 2. Rain all morning. Our guide, Demetrios, told us the old road to Delphi was closed, so we waited at the inn.
-
-Day 3. We reached Delphi by evening. An inscription near the temple was worn, but the name "Kleon" was still legible.
-
-Special characters: café, naïve, Zürich, Ἀθῆναι, Москва, 東京, “curly quotes” and an em dash — for offset testing.
