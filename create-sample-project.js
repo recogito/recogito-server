@@ -38,6 +38,72 @@ const createProject = async (supabase, name) => {
   return project;
 };
 
+const linkDocument = async (supabase, projectId, documentId) => {
+  const { data, error } = await supabase.rpc('add_documents_to_project_rpc', {
+    _project_id: projectId,
+    _document_ids: [documentId],
+  });
+
+  if (error) {
+    throw new Error(`Failed to add document to project: ${error.message}`);
+  }
+
+  // The RPC returns false, rather than an error, when the policy check fails
+  if (!data) {
+    throw new Error(
+      `professor@example.com is not allowed to add documents to project ${projectId}`
+    );
+  }
+};
+
+const removeDocument = async (admin, documentId) => {
+  const results = [
+    await admin.storage.from('documents').remove([documentId]),
+    await admin.from('documents').delete().eq('id', documentId),
+  ];
+
+  results
+    .filter(({ error }) => error)
+    .forEach(({ error }) =>
+      console.error(`Failed to clean up ${documentId}: ${error.message}`)
+    );
+};
+
+const addDocument = async (supabase, admin, projectId, file) => {
+  const contentType = CONTENT_TYPES[path.extname(file)];
+  const content = fs.readFileSync(path.join(DOCUMENTS_DIR, file));
+
+  const document = unwrap(
+    await supabase
+      .from('documents')
+      .insert({
+        name: file,
+        content_type: contentType,
+        bucket_id: 'documents',
+        is_private: false,
+      })
+      .select()
+      .single(),
+    `create document ${file}`
+  );
+
+  try {
+    // The client looks files up by document id
+    unwrap(
+      await supabase.storage
+        .from('documents')
+        .upload(document.id, content, { contentType }),
+      `upload ${file}`
+    );
+
+    await linkDocument(supabase, projectId, document.id);
+  } catch (err) {
+    // Reruns only check linked documents, so don't leave an unlinked one behind
+    await removeDocument(admin, document.id);
+    throw err;
+  }
+};
+
 const main = async ({ name }) => {
   // This signs in with a test account, so never run it against a real server
   if (!LOCAL_HOSTS.includes(new URL(process.env.SUPABASE_HOST).hostname)) {
@@ -46,14 +112,18 @@ const main = async ({ name }) => {
     );
   }
 
-  const supabase = createClient(
-    process.env.SUPABASE_HOST,
-    process.env.SUPABASE_SERVICE_KEY,
-    { auth: { persistSession: false } }
-  );
+  const connect = () =>
+    createClient(process.env.SUPABASE_HOST, process.env.SUPABASE_SERVICE_KEY, {
+      auth: { persistSession: false },
+    });
+
+  const supabase = connect();
+
+  // Never signed in, so it keeps the service role and can always clean up
+  const admin = connect();
 
   // Once signed in, requests run as the professor rather than the service role
-  unwrap(
+  const { user } = unwrap(
     await supabase.auth.signInWithPassword({
       email: 'professor@example.com',
       password: process.env.PROFESSOR_PW,
@@ -62,7 +132,11 @@ const main = async ({ name }) => {
   );
 
   const existing = unwrap(
-    await supabase.from('projects').select('id').eq('name', name),
+    await supabase
+      .from('projects')
+      .select('id')
+      .eq('name', name)
+      .eq('created_by', user.id),
     'check for an existing project'
   );
 
@@ -86,45 +160,9 @@ const main = async ({ name }) => {
     return;
   }
 
-  const documentIds = [];
-
   for (const file of files) {
-    const contentType = CONTENT_TYPES[path.extname(file)];
-
-    const document = unwrap(
-      await supabase
-        .from('documents')
-        .insert({
-          name: file,
-          content_type: contentType,
-          bucket_id: 'documents',
-          is_private: false,
-        })
-        .select()
-        .single(),
-      `create document ${file}`
-    );
-
-    // The client looks files up by document id
-    unwrap(
-      await supabase.storage
-        .from('documents')
-        .upload(document.id, fs.readFileSync(path.join(DOCUMENTS_DIR, file)), {
-          contentType,
-        }),
-      `upload ${file}`
-    );
-
-    documentIds.push(document.id);
+    await addDocument(supabase, admin, project.id, file);
   }
-
-  unwrap(
-    await supabase.rpc('add_documents_to_project_rpc', {
-      _project_id: project.id,
-      _document_ids: documentIds,
-    }),
-    'add documents to project'
-  );
 
   console.info(`Added to project "${name}" (${project.id}):`);
   files.forEach((file) => console.info(`  ${file}`));
