@@ -26,10 +26,22 @@ DECLARE
     _sort_order text := CASE WHEN _sort_dir = 'desc' THEN 'DESC' ELSE 'ASC' END;
     _blank_first text := CASE WHEN _sort_dir = 'desc' THEN 'IS NULL' ELSE '= ''''' END;
     _blank_second text := CASE WHEN _sort_dir = 'desc' THEN '= ''''' ELSE 'IS NULL' END;
+    _caller_id uuid := auth.uid();
 BEGIN
+    -- same org-level check as the documents SELECT policy
+    IF _caller_id IS NULL
+        OR NOT check_action_policy_organization(_caller_id, 'documents', 'SELECT')
+    THEN
+        RETURN;
+    END IF;
+
     IF _collection_id IS NOT NULL THEN
         -- collection documents
         _scope := '%1$I.collection_id = $1';
+        -- private collection documents: admins and creators only
+        IF NOT is_admin_organization(_caller_id) THEN
+            _scope := _scope || ' AND (%1$I.is_private = false OR %1$I.created_by = $2)';
+        END IF;
     ELSIF _is_mine THEN
         -- my documents
         _scope := '%1$I.collection_id IS NULL AND %1$I.created_by = $2';
@@ -121,7 +133,7 @@ BEGIN
         JOIN documents d ON d.id = page.id
         ORDER BY page.grp, page.sort_key %3$s, page.id ASC
     $q$, _groups, _page, _sort_order)
-    USING _collection_id, _user_id, _search, _limit, _offset;
+    USING _collection_id, _caller_id, _search, _limit, _offset;
 END;
 $function$
 ;

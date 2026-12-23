@@ -8,6 +8,7 @@ DECLARE
     _layer_id uuid;
     _document_id uuid;
     _archived_ids text;
+    _unreadable_ids text;
 BEGIN
     -- Check project policy that project documents can be updated by this user
     IF NOT (check_action_policy_organization(auth.uid(), 'project_documents', 'UPDATE') 
@@ -24,6 +25,24 @@ BEGIN
 
     IF _archived_ids IS NOT NULL THEN
         RAISE EXCEPTION 'cannot add archived document(s) to project %: %', _project_id, _archived_ids;
+    END IF;
+
+    -- Refuse documents that the caller can't read (documents SELECT policy)
+    SELECT string_agg(d.id::text, ', ') INTO _unreadable_ids
+      FROM public.documents d
+      WHERE d.id = ANY(_document_ids)
+        AND NOT (
+            (
+                (d.is_private = false OR d.created_by = auth.uid() OR is_admin_organization(auth.uid()))
+                AND check_action_policy_organization(auth.uid(), 'documents', 'SELECT')
+            )
+            OR check_action_policy_project_from_document(auth.uid(), 'documents', 'SELECT', d.id)
+            OR check_action_policy_layer_from_document(auth.uid(), 'documents', 'SELECT', d.id)
+        );
+
+    IF _unreadable_ids IS NOT NULL THEN
+        RAISE EXCEPTION 'not allowed to add document(s) to project %: %', _project_id, _unreadable_ids
+            USING ERRCODE = '42501';
     END IF;
 
     -- Find the default context for this project  
