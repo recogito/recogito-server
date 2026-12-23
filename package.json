@@ -3,20 +3,17 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.118.0",
-    "command-line-args": "^5.2.1",
-    "dotenv": "^16.3.1",
-    "mime": "^3.0.0",
-    "njwt": "^2.0.1"
+    "@supabase/supabase-js": "^2.121.0",
+    "command-line-args": "^6.0.2"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "eslint": "^9.39.5",
-    "globals": "^17.13.0",
-    "prettier": "^2.8.8",
-    "supabase": "3.0.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "supabase": "3.7.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript-eslint": "^8.77.0"
   },
   "scripts": {
     "lint": "eslint ."

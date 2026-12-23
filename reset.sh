@@ -13,3 +13,5 @@ node ./create-default-groups.js -f ./config.json
 sleep 2
 
 node ./create-test-users.js
+
+node ./create-sample-project.js

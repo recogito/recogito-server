@@ -1,6 +1,29 @@
 const Supa = require('@supabase/supabase-js');
 const assert = require('assert');
 
+// The client asks users to complete their profile until they have a name
+const PROFILE_NAMES = {
+  'admin@example.com': { first_name: 'Test', last_name: 'Admin' },
+  'professor@example.com': { first_name: 'Test', last_name: 'Professor' },
+  'student@example.com': { first_name: 'Test', last_name: 'Student' },
+  'tutor@example.com': { first_name: 'Test', last_name: 'Tutor' },
+  'reader@example.com': { first_name: 'Test', last_name: 'Reader' },
+  'invited@example.com': { first_name: 'Test', last_name: 'Invited' },
+};
+
+const setProfileNames = async (supabase) => {
+  for (const [email, names] of Object.entries(PROFILE_NAMES)) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update(names)
+      .eq('email', email)
+      .select('id');
+
+    assert(!error, `Failed to name ${email}: ${error?.message}`);
+    assert(data.length === 1, `No profile found for ${email}`);
+  }
+};
+
 const main = async () => {
   let supabase = Supa.createClient(
     process.env.SUPABASE_HOST,
@@ -115,6 +138,8 @@ const main = async () => {
     .select()
     .eq('email', 'invited@example.com');
   console.table(inviteProfile.data[0]);
+
+  await setProfileNames(supabase);
 };
 
 main();

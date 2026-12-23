@@ -1,0 +1,421 @@
+{
+  "images": [
+    {
+      "name": "David Simple (Blake after Stothard, 1782)",
+      "url": "https://iiif.wellcomecollection.org/image/V0015118EL/info.json"
+    },
+    {
+      "name": "The Death Bed of Don Quixote (Blake after Stothard)",
+      "url": "https://iiif.wellcomecollection.org/image/V0015119ER/info.json"
+    }
+  ],
+  "annotations": {
+    "walrus-and-carpenter.txt": [
+      {
+        "quote": "The middle of the night.",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "The poem contradicts itself within its first stanza. What does that tell us about how to read the rest?"
+          },
+          {
+            "author": "student",
+            "comment": "That we shouldn't expect the narrator to make sense, even when the tone is perfectly calm."
+          },
+          {
+            "author": "professor",
+            "tag": "nonsense"
+          }
+        ]
+      },
+      {
+        "quote": "They wept like anything to see\n    Such quantities of sand",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "They cry over sand here, and the Walrus cries over the oysters later. Are any of the tears sincere?"
+          }
+        ]
+      },
+      {
+        "quote": "Of shoes—and ships—and sealing-wax—\n    Of cabbages—and kings—",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "The most quoted lines in the poem. Notice how alliteration holds an otherwise random list together."
+          },
+          {
+            "author": "professor",
+            "tag": "alliteration"
+          }
+        ]
+      },
+      {
+        "quote": "They’d eaten every one.",
+        "bodies": [
+          {
+            "author": "student",
+            "tag": "irony"
+          }
+        ]
+      }
+    ],
+    "sonnet-18.xml": [
+      {
+        "quote": "a summer's day",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "The comparison is proposed here and then rejected over the next seven lines."
+          },
+          {
+            "author": "professor",
+            "tag": "metaphor"
+          }
+        ]
+      },
+      {
+        "quote": "the eye of heaven",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "The sun, which then gets a \"gold complexion\" in the next line."
+          },
+          {
+            "author": "student",
+            "tag": "personification"
+          }
+        ]
+      },
+      {
+        "quote": "So long lives this, and this gives life to thee.",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "What does \"this\" refer to?"
+          },
+          {
+            "author": "student",
+            "comment": "The poem itself. It only works as long as people keep reading it."
+          }
+        ]
+      }
+    ],
+    "marriage-of-heaven-and-hell.xml": [
+      {
+        "quote": "Without Contraries is no progression.",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "The central claim of the book. Look for the pairs of opposites that follow."
+          },
+          {
+            "author": "professor",
+            "tag": "contraries"
+          }
+        ]
+      },
+      {
+        "quote": "Energy is Eternal Delight.",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "This directly answers the third \"Error\" listed above."
+          }
+        ]
+      }
+    ],
+    "David Simple (Blake after Stothard, 1782)": [
+      {
+        "rectangle": {
+          "x": 724,
+          "y": 878,
+          "w": 270,
+          "h": 357
+        },
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "The landlady, demanding the rent. How does her pose set her apart from the other figures?"
+          },
+          {
+            "author": "student",
+            "comment": "She's the only one gesturing. Everyone else is still."
+          },
+          {
+            "author": "professor",
+            "tag": "gesture"
+          }
+        ]
+      },
+      {
+        "rectangle": {
+          "x": 328,
+          "y": 926,
+          "w": 251,
+          "h": 434
+        },
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "Camilla, holding her sick brother Valentine's hand."
+          }
+        ]
+      }
+    ],
+    "The Death Bed of Don Quixote (Blake after Stothard)": [
+      {
+        "rectangle": {
+          "x": 460,
+          "y": 344,
+          "w": 180,
+          "h": 252
+        },
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "His armour, hung up on the wall."
+          },
+          {
+            "author": "student",
+            "tag": "symbol"
+          }
+        ]
+      },
+      {
+        "rectangle": {
+          "x": 280,
+          "y": 1030,
+          "w": 325,
+          "h": 432
+        },
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "Who is this, and what might he be writing?"
+          },
+          {
+            "author": "student",
+            "comment": "Probably the notary, taking down the will."
+          }
+        ]
+      }
+    ],
+    "yoga-sutra-sanskrit.xml": [
+      {
+        "quote": "सर्वज्ञानप्रसूतिर्भुजगपरिकरः प्रीतये यस्य नित्यं",
+        "bodies": [
+          {
+            "author": "student",
+            "tag": "मङ्गलाचरण"
+          }
+        ]
+      },
+      {
+        "quote": "योगश्चित्तवृत्तिनिरोधः",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "यह पूरे ग्रंथ की केंद्रीय परिभाषा है। यहाँ ‘निरोध’ का अर्थ क्या है: दमन या शांत होना?"
+          },
+          {
+            "author": "student",
+            "comment": "मुझे लगता है शांत होना, क्योंकि अगले सूत्र में द्रष्टा अपने स्वरूप में स्थित हो जाता है।"
+          },
+          {
+            "author": "professor",
+            "tag": "परिभाषा"
+          }
+        ]
+      },
+      {
+        "quote": "अभ्यासवैराग्याभ्यां तन्निरोधः",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "निरोध के दो उपाय एक साथ बताए गए हैं: अभ्यास और वैराग्य।"
+          },
+          {
+            "author": "student",
+            "tag": "साधना"
+          }
+        ]
+      },
+      {
+        "quote": "तस्य वाचकः प्रणवः",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "‘प्रणव’ यानी ॐ। यहाँ ‘तस्य’ किसकी ओर संकेत करता है?"
+          },
+          {
+            "author": "student",
+            "comment": "ईश्वर की ओर, जिसकी चर्चा सूत्र १.२३ से चल रही है।"
+          },
+          {
+            "author": "professor",
+            "tag": "ईश्वर"
+          }
+        ]
+      }
+    ],
+    "masnavi-song-of-the-reed.xml": [
+      {
+        "quote": "بشنو این نی",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "«نی» در اینجا نماد چیست؟"
+          },
+          {
+            "author": "student",
+            "comment": "شاید نماد روح انسان است که از اصل خود جدا شده."
+          },
+          {
+            "author": "professor",
+            "tag": "نماد"
+          }
+        ]
+      },
+      {
+        "quote": "هر کسی کو دور ماند از اصلِ خویش",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "این بیت مضمون اصلی شعر را بیان می‌کند: آرزوی بازگشت به اصل."
+          },
+          {
+            "author": "student",
+            "tag": "جدایی"
+          }
+        ]
+      },
+      {
+        "quote": "آتش است این بانگِ نای و نیست باد\n          هر که این آتش ندارد نیست باد",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "به جناس «نیست باد» در پایان دو مصراع توجه کنید: یک بار یعنی «باد نیست» و بار دیگر یعنی «نابود باد»."
+          },
+          {
+            "author": "professor",
+            "tag": "جناس"
+          }
+        ]
+      },
+      {
+        "quote": "پس سخن کوتاه باید والسّلام",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "\"So the words must be brief. Farewell.\" The closing word, والسّلام, is also how a letter would end."
+          }
+        ]
+      }
+    ],
+    "drinking-alone-under-the-moon.txt": [
+      {
+        "quote": "𠥱",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "武則天時期的新造字，後來不再使用。"
+          },
+          {
+            "author": "professor",
+            "tag": "異體字"
+          }
+        ]
+      },
+      {
+        "quote": "花間一壺酒，獨酌無相親。",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "開頭兩句已經點明全詩的主題。哪一個字最關鍵？"
+          },
+          {
+            "author": "student",
+            "comment": "「獨」字。後面的熱鬧都是從這個字引出來的。"
+          },
+          {
+            "author": "professor",
+            "tag": "孤獨"
+          }
+        ]
+      },
+      {
+        "quote": "對影成三人",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "三人是詩人、月亮和影子。"
+          },
+          {
+            "author": "student",
+            "tag": "擬人"
+          }
+        ]
+      },
+      {
+        "quote": "永結無情遊",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "「無情」在這裡不是冷酷，而是超越世俗之情。"
+          }
+        ]
+      }
+    ],
+    "iliad-opening.xml": [
+      {
+        "quote": "μῆνιν",
+        "bodies": [
+          {
+            "author": "professor",
+            "comment": "Η πρώτη λέξη του έπους δίνει και το θέμα του: την οργή του Αχιλλέα."
+          },
+          {
+            "author": "professor",
+            "tag": "θέμα"
+          }
+        ]
+      },
+      {
+        "quote": "Διὸς δʼ ἐτελείετο βουλή",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "Ποιο είναι το σχέδιο του Δία; Μας το λέει ο ποιητής;"
+          },
+          {
+            "author": "professor",
+            "comment": "Όχι εδώ. Οι αρχαίοι σχολιαστές έδιναν διαφορετικές εξηγήσεις."
+          }
+        ]
+      },
+      {
+        "quote": "ἑκηβόλου Ἀπόλλωνος",
+        "bodies": [
+          {
+            "author": "student",
+            "tag": "επίθετο"
+          }
+        ]
+      },
+      {
+        "quote": "χρυσέῳ ἀνὰ σκήπτρῳ",
+        "bodies": [
+          {
+            "author": "student",
+            "comment": "Το χρυσό σκήπτρο δείχνει ότι ο Χρύσης μιλά ως ιερέας του Απόλλωνα."
+          },
+          {
+            "author": "student",
+            "tag": "σύμβολο"
+          }
+        ]
+      }
+    ]
+  }
+}

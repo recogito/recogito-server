@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Song of the Reed, from the Masnavi</title>
+        <author>Jalal al-Din Rumi</author>
+      </titleStmt>
+      <publicationStmt><p>Test document for local development.</p></publicationStmt>
+      <sourceDesc><p>Public domain text, Masnavi, book 1, lines 1-18, from https://ganjoor.net/moulavi/masnavi/daftar1/sh1</p></sourceDesc>
+    </fileDesc>
+  </teiHeader>
+  <text xml:lang="fa" style="direction: rtl">
+    <body>
+      <div type="poem">
+        <head>سرآغاز</head>
+        <lg type="couplet" n="1">
+          <l>بشنو این نی چون شکایت می‌کند</l>
+          <l>از جدایی‌ها حکایت می‌کند</l>
+        </lg>
+        <lg type="couplet" n="2">
+          <l>کز نِیِستان تا مرا بُبْریده‌اند</l>
+          <l>در نَفیرم مرد و زن نالیده‌اند</l>
+        </lg>
+        <lg type="couplet" n="3">
+          <l>سینه خواهم شَرحه‌شَرحه از فراق</l>
+          <l>تا بگویم شرحِ دردِ اشتیاق</l>
+        </lg>
+        <lg type="couplet" n="4">
+          <l>هر کسی کو دور ماند از اصلِ خویش</l>
+          <l>باز جوید روزگارِ وصلِ خویش</l>
+        </lg>
+        <lg type="couplet" n="5">
+          <l>من به هر جمعیّتی نالان شدم</l>
+          <l>جفت بدحالان و خوش‌حالان شدم</l>
+        </lg>
+        <lg type="couplet" n="6">
+          <l>هر کسی از ظَنّ خود شد یار من</l>
+          <l>از درون من نجُست اَسرار من</l>
+        </lg>
+        <lg type="couplet" n="7">
+          <l>سِرِّ من از نالهٔ من دور نیست</l>
+          <l>لیک چشم و گوش را آن نور نیست</l>
+        </lg>
+        <lg type="couplet" n="8">
+          <l>تن ز جان و جان ز تن مستور نیست</l>
+          <l>لیکْ کس را دیدِ جان دستور نیست</l>
+        </lg>
+        <lg type="couplet" n="9">
+          <l>آتش است این بانگِ نای و نیست باد</l>
+          <l>هر که این آتش ندارد نیست باد</l>
+        </lg>
+        <lg type="couplet" n="10">
+          <l>آتشِ عشق است کاندر نیْ فتاد</l>
+          <l>جوششِ عشق است کاندر میْ فتاد</l>
+        </lg>
+        <lg type="couplet" n="11">
+          <l>نِی حریف هر که از یاری بُرید</l>
+          <l>پرده‌هایش پرده‌های ما درید</l>
+        </lg>
+        <lg type="couplet" n="12">
+          <l>همچو نِی زَهری و تَریاقی که دید؟</l>
+          <l>همچو نِی دَمساز و مشتاقی که دید؟</l>
+        </lg>
+        <lg type="couplet" n="13">
+          <l>نِی حدیثِ راهِ پُرخون می‌کُند</l>
+          <l>قصّه‌های عشقِ مجنون می‌کند</l>
+        </lg>
+        <lg type="couplet" n="14">
+          <l>مَحرمِ این هوش، جُز بی‌هوش نیست</l>
+          <l>مَر زبان را مُشتری جز گوش نیست</l>
+        </lg>
+        <lg type="couplet" n="15">
+          <l>در غمِ ما روزها بیگاه شد</l>
+          <l>روزها با سوزها همراه شد</l>
+        </lg>
+        <lg type="couplet" n="16">
+          <l>روزها گر رفت، گو «رو، باک نیست</l>
+          <l>تو بمان، ای آنکه چون تو پاک نیست»</l>
+        </lg>
+        <lg type="couplet" n="17">
+          <l>هر که جز ماهی ز آبش سیر شد</l>
+          <l>هر که بی‌روزی‌سْت، روزش دیر شد</l>
+        </lg>
+        <lg type="couplet" n="18">
+          <l>در نیابد حالِ پُخته هیچ خام</l>
+          <l>پس سخن کوتاه باید والسّلام</l>
+        </lg>
+      </div>
+    </body>
+  </text>
+</TEI>
