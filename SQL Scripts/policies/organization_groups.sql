@@ -1,3 +1,5 @@
+DROP POLICY IF EXISTS "Enable ALL access for authenticated users" ON public.organization_groups;
+
 DROP POLICY IF EXISTS "Users with correct policies can SELECT on organization_groups" ON public.organization_groups;
 
 CREATE POLICY "Users with correct policies can SELECT on organization_groups" ON public.organization_groups FOR SELECT TO authenticated
