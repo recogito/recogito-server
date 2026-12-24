@@ -1,0 +1,13 @@
+# Generated
+jest/coverage/
+jest/database.types.ts
+package-lock.json
+
+# Vendored from Supabase's self-hosting setup
+docker/
+
+# Matches .gitignore: only process-job is part of this repo
+supabase/*
+!supabase/functions/
+supabase/functions/*
+!supabase/functions/process-job/
