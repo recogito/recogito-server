@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from '../database.types';
 
 export function initializeLocalClient() {
-  return createClient(
+  return createClient<Database>(
     'http://localhost:54321',
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0'
   );
@@ -16,7 +17,7 @@ export async function loginAsOrgAdmin() {
   });
 
   if (!error && data.session?.access_token) {
-    return createClient(
+    return createClient<Database>(
       'http://localhost:54321',
       data.session?.access_token as string
     );
@@ -34,7 +35,7 @@ export async function loginAsStudent() {
   });
 
   if (!error && data.session?.access_token) {
-    return createClient(
+    return createClient<Database>(
       'http://localhost:54321',
       data.session?.access_token as string
     );
@@ -52,7 +53,7 @@ export async function loginAsProfessor() {
   });
 
   if (!error && data.session?.access_token) {
-    return createClient(
+    return createClient<Database>(
       'http://localhost:54321',
       data.session?.access_token as string
     );
@@ -70,7 +71,7 @@ export async function loginAsTutor() {
   });
 
   if (!error && data.session?.access_token) {
-    return createClient(
+    return createClient<Database>(
       'http://localhost:54321',
       data.session?.access_token as string
     );
@@ -88,7 +89,7 @@ export async function loginAsInvited() {
   });
 
   if (!error && data.session?.access_token) {
-    return createClient(
+    return createClient<Database>(
       'http://localhost:54321',
       data.session?.access_token as string
     );
@@ -98,7 +99,7 @@ export async function loginAsInvited() {
 }
 
 export async function loginAsServiceUser() {
-  return createClient(
+  return createClient<Database>(
     'http://localhost:54321',
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU'
   );

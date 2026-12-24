@@ -6,7 +6,12 @@ import {
   loginAsStudent,
   loginAsTutor,
 } from '../src/utility';
-import { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient as BaseClient } from '@supabase/supabase-js';
+import type { Database } from '../database.types';
+
+type SupabaseClient = BaseClient<Database>;
+
+type TagTargetType = Database['public']['Enums']['tag_target_types'];
 
 let TEST_PROJECT_ID = '';
 let TEST_ORG_PROJECT_ID = '';
@@ -38,6 +43,7 @@ const TEST_PROJECT_TAG_DEFINITION_ID = 'c830fba8-54d3-4d2c-aa86-6f41d2789587';
 const NO_STUDENT_PROJECT_TAG_DEFINITION =
   'f8781bb0-f551-468b-bc37-ecaf3db258af';
 const COLLECTION_DOCUMENT_ID = '95b95540-fe6c-42ef-9aa4-e1728b7b4082';
+const TEST_COLLECTION_ID = '6fa82d44-f665-44a7-a154-5dad64ea43bd';
 
 type TargetSelectorType = 'Fragment' | 'SvgSelector';
 
@@ -458,15 +464,13 @@ async function insertDocument(
   documentId: string,
   name: string,
   bucketId: string,
-  contentType: ContentTypes,
-  collectionId?: string
+  contentType: ContentTypes
 ) {
   await supabase.from('documents').insert({
     id: documentId,
     name: name,
     bucket_id: bucketId,
     content_type: contentType,
-    collectionId: collectionId,
   });
 
   const resultSelect = await supabase
@@ -530,6 +534,7 @@ async function insertTarget(
   conformsTo: TargetConformsToType,
   value: string
 ) {
+  // @ts-expect-error: created_by is required, but omitted here
   await supabase.from('targets').insert({
     id: targetId,
     annotation_id: annotationId,
@@ -685,7 +690,7 @@ async function createProjectTagDefinition(
   supabase: SupabaseClient,
   id: string,
   projectId: string,
-  targetType: string,
+  targetType: TagTargetType,
   name: string
 ) {
   const result = await supabase
@@ -733,7 +738,7 @@ async function insertProjectTag(
 async function createOrganizationTagDefinition(
   supabase: SupabaseClient,
   id: string,
-  targetType: string,
+  targetType: TagTargetType,
   name: string
 ) {
   const result = await supabase
@@ -1072,7 +1077,7 @@ test('Professors can insert contexts to their project', async () => {
       return true;
     }
 
-    expect(result.data.length > 0).toBe(true);
+    expect(result.data!.length > 0).toBe(true);
   } else {
     expect(supabase).not.toBe(null);
   }
@@ -1118,20 +1123,40 @@ test('Professors can add documents', async () => {
 });
 
 test('Professors cannot add collection documents', async () => {
-  const supabase = await loginAsProfessor();
-  if (supabase) {
-    const result = await insertDocument(
-      supabase,
-      COLLECTION_DOCUMENT_ID,
-      'Bad Collection Document',
-      'documents',
-      'text/plain',
-      '6fa82d44-f665-44a7-a154-5dad64ea43bd'
-    );
+  const professor = await loginAsProfessor();
+  const admin = await loginAsOrgAdmin();
+  const service = await loginAsServiceUser();
 
-    expect(result).toBe(false);
+  if (professor && admin) {
+    const document = {
+      id: COLLECTION_DOCUMENT_ID,
+      name: 'Collection Document',
+      bucket_id: 'documents',
+      content_type: 'text/plain' as const,
+      collection_id: TEST_COLLECTION_ID,
+    };
+
+    try {
+      // The collection has to exist, or the insert fails on the foreign key
+      // before it says anything about the policy
+      const collection = await service
+        .from('collections')
+        .upsert({ id: TEST_COLLECTION_ID, name: 'Test Collection' });
+      expect(collection.error).toBe(null);
+
+      const denied = await professor.from('documents').insert(document);
+      expect(denied.error?.code).toBe('42501');
+
+      // The same row is fine for an Org Admin, so only the policy blocked it
+      const allowed = await admin.from('documents').insert(document);
+      expect(allowed.error).toBe(null);
+    } finally {
+      await service.from('documents').delete().eq('id', COLLECTION_DOCUMENT_ID);
+      await service.from('collections').delete().eq('id', TEST_COLLECTION_ID);
+    }
   } else {
-    expect(supabase).not.toBe(null);
+    expect(professor).not.toBe(null);
+    expect(admin).not.toBe(null);
   }
 });
 
@@ -1491,7 +1516,7 @@ test('Students cannot insert contexts to projects', async () => {
       'Context Should Not Be Created'
     );
 
-    expect(result.data.length === 0).toBe(true);
+    expect(result.data!.length === 0).toBe(true);
   } else {
     expect(supabase).not.toBe(null);
   }
@@ -2275,7 +2300,7 @@ test('Professors can insert more contexts to their project', async () => {
       return true;
     }
 
-    expect(result.data.length > 0).toBe(true);
+    expect(result.data!.length > 0).toBe(true);
   } else {
     expect(supabase).not.toBe(null);
   }
@@ -2421,7 +2446,7 @@ test('Professors can create a context to re-add documents to', async () => {
       TEST_CONTEXT_3_ID = result.data[0].id;
     }
 
-    expect(result.data.length > 0).toBe(true);
+    expect(result.data!.length > 0).toBe(true);
   } else {
     expect(supabase).not.toBe(null);
   }

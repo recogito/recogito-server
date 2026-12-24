@@ -18,6 +18,8 @@
   "scripts": {
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit -p jest",
+    "gen:types": "supabase gen types typescript > jest/database.types.ts && prettier --write --ignore-path /dev/null jest/database.types.ts"
   }
 }
