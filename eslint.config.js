@@ -8,7 +8,6 @@ module.exports = defineConfig([
     ignores: [
       'jest/coverage/',
       'jest/database.types.ts',
-      'docker/volumes/',
       // Matches .gitignore: only process-job is part of this repo
       'supabase/functions/*',
       '!supabase/functions/process-job/',
