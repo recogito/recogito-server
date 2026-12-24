@@ -91,7 +91,7 @@ const main = async (options) => {
       description: orgGroup.description,
       is_admin: orgGroup.is_admin,
       is_default: orgGroup.is_default,
-      is_read_only: orgGroup.is_read_only
+      is_read_only: orgGroup.is_read_only,
     });
   });
 
@@ -112,7 +112,7 @@ const main = async (options) => {
     (g) => g.is_admin === true
   );
 
-  console.log('Org group: ', orgAdminGroup)
+  console.log('Org group: ', orgAdminGroup);
 
   const getOrgAdminResponse = await supabase
     .from('organization_groups')
@@ -227,7 +227,7 @@ const main = async (options) => {
       role_id: group.role_id,
       is_admin: !!group.is_admin,
       is_default: !!group.is_default,
-      is_read_only: !!group.is_read_only
+      is_read_only: !!group.is_read_only,
     });
   });
   config.layer_groups.forEach((group) => {
@@ -239,7 +239,7 @@ const main = async (options) => {
       role_id: group.role_id,
       is_admin: !!group.is_admin,
       is_default: !!group.is_default,
-      is_read_only: !!group.is_read_only
+      is_read_only: !!group.is_read_only,
     });
   });
 
@@ -351,7 +351,10 @@ const main = async (options) => {
 
   if (tagCreateResp.error) {
     process.exitCode = 1;
-    console.error('Failed to create DEFAULT_CONTEXT tag_definition: ', tagCreateResp.error);
+    console.error(
+      'Failed to create DEFAULT_CONTEXT tag_definition: ',
+      tagCreateResp.error
+    );
   }
 };
 
@@ -373,7 +376,7 @@ const ensureBucket = async (supabase, id) => {
   }
 
   const { error } = await supabase.storage.createBucket(id, {
-    public: false
+    public: false,
   });
 
   if (error) {

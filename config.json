@@ -965,9 +965,7 @@
   ],
   "admin": {
     "admin_email": "admin@example.com",
-    "admin_groups": [
-      "350abe76-937b-4a9b-9600-9b1f856db250"
-    ]
+    "admin_groups": ["350abe76-937b-4a9b-9600-9b1f856db250"]
   },
   "branding": {
     "platform_name": "Recogito",
@@ -1004,9 +1002,6 @@
       }
     ]
   },
-  "supported_languages": [
-    "en",
-    "de"
-  ],
+  "supported_languages": ["en", "de"],
   "default_language": "en"
 }
