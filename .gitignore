@@ -10,3 +10,4 @@ priivate-scripts
 hold
 /supabase/functions/*
 !/supabase/functions/process-job
+/jest/coverage/
