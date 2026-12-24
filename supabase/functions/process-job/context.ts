@@ -25,7 +25,11 @@ export interface Context {
 }
 
 /** Runs one bounded unit of work and returns the state to resume from. */
-export type StepRunner = (ctx: Context, job: Job, state: JobState) => Promise<JobState>;
+export type StepRunner = (
+  ctx: Context,
+  job: Job,
+  state: JobState
+) => Promise<JobState>;
 
 export const createContext = (jobId?: string): Context => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;

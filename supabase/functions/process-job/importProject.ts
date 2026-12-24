@@ -1,5 +1,5 @@
 import type { ZipEntry } from 'npm:unzipit@1';
-import type { Context, Job, JobState, StepRunner } from './context.ts';
+import type { Context, Job, StepRunner } from './context.ts';
 import { openStorageZip } from './rangeReader.ts';
 
 // Ported from recogito-client src/trigger/importProject. Each step does a small,
@@ -46,15 +46,22 @@ const validateExport = async (entries: Record<string, ZipEntry>) => {
   try {
     projects = JSON.parse(await projectsEntry.text());
   } catch (e) {
-    throw new Error(`Invalid export: projects.json is not valid JSON: ${(e as Error).message}`);
+    throw new Error(
+      `Invalid export: projects.json is not valid JSON: ${(e as Error).message}`,
+      { cause: e }
+    );
   }
 
   if (!Array.isArray(projects) || projects.length === 0) {
-    throw new Error('Invalid export: projects.json contains no project records.');
+    throw new Error(
+      'Invalid export: projects.json contains no project records.'
+    );
   }
 
   if (!projects.every((p) => p && typeof p.id === 'string')) {
-    throw new Error('Invalid export: projects.json records are missing a required id.');
+    throw new Error(
+      'Invalid export: projects.json records are missing a required id.'
+    );
   }
 };
 
@@ -63,11 +70,18 @@ const getRecords = (importId: string, entryName: string, content: string) => {
     const items = JSON.parse(content);
     // pull old ID, generated columns out of exported data
     return (items || []).map((item: any) => {
-      const { id, collection_document_id: _c, revision_number: _r, ...rest } = item;
+      const {
+        id,
+        collection_document_id: _c,
+        revision_number: _r,
+        ...rest
+      } = item;
       return { legacy_id: id, import_id: importId, ...rest };
     });
   } catch (e) {
-    throw new Error(`Malformed JSON in ${entryName}: ${(e as Error).message}`);
+    throw new Error(`Malformed JSON in ${entryName}: ${(e as Error).message}`, {
+      cause: e,
+    });
   }
 };
 
@@ -80,15 +94,19 @@ const runImportRpc = async (
 ) => {
   // run_import_rpc runs the RPC as the job's creator and advances job_step in
   // the same transaction
-  const { error } = await ctx.supabase.schema(ETL_SCHEMA).rpc('run_import_rpc', {
-    _job_id: job.id,
-    _rpc: rpc,
-    _import_id: importId,
-    _next_step: nextStep,
-  });
+  const { error } = await ctx.supabase
+    .schema(ETL_SCHEMA)
+    .rpc('run_import_rpc', {
+      _job_id: job.id,
+      _rpc: rpc,
+      _import_id: importId,
+      _next_step: nextStep,
+    });
 
   if (error) {
-    throw new Error(`Error running ${rpc}: ${error.code} - ${error.details} - ${error.message}`);
+    throw new Error(
+      `Error running ${rpc}: ${error.code} - ${error.details} - ${error.message}`
+    );
   }
 };
 
@@ -98,7 +116,9 @@ const uploadImage = async (name: string, data: Blob) => {
   const iiifKey = Deno.env.get('IIIF_KEY');
 
   if (!(iiifProjectId && iiifUrl && iiifKey)) {
-    throw new Error('Invalid IIIF credentials: set IIIF_PROJECT_ID, IIIF_URL and IIIF_KEY');
+    throw new Error(
+      'Invalid IIIF credentials: set IIIF_PROJECT_ID, IIIF_URL and IIIF_KEY'
+    );
   }
 
   const formData = new FormData();
@@ -135,7 +155,12 @@ const importDocument = async (
     .eq('import_id', importId)
     .maybeSingle();
 
-  const { id, name, bucket_id: bucketId, meta_data: metadata = {} } = data || {};
+  const {
+    id,
+    name,
+    bucket_id: bucketId,
+    meta_data: metadata = {},
+  } = data || {};
 
   if (id && bucketId) {
     const { error } = await ctx.supabase.storage
@@ -149,7 +174,10 @@ const importDocument = async (
     }
   } else if (id && metadata?.protocol === 'IIIF_IMAGE') {
     const { resource } = await uploadImage(name, await entry.blob());
-    const url = resource.content_iiif_url.replace('full/max/0/default.jpg', 'info.json');
+    const url = resource.content_iiif_url.replace(
+      'full/max/0/default.jpg',
+      'info.json'
+    );
 
     const { error } = await ctx.supabase
       .from('documents')
@@ -169,7 +197,8 @@ const importDocument = async (
 export const runImportStep: StepRunner = async (ctx, job, { step, cursor }) => {
   // Only the steps that read the archive pay for opening it
   let zip: Record<string, ZipEntry> | undefined;
-  const getEntries = async () => (zip ??= await openStorageZip(ctx, 'jobs', job.id));
+  const getEntries = async () =>
+    (zip ??= await openStorageZip(ctx, 'jobs', job.id));
 
   switch (step) {
     case null:
@@ -192,7 +221,11 @@ export const runImportStep: StepRunner = async (ctx, job, { step, cursor }) => {
 
       const entryName = names[index];
       const tableName = `z_${entryName.replace(JSON_EXTENSION, '')}`;
-      const records = getRecords(importId, entryName, await entries[entryName].text());
+      const records = getRecords(
+        importId,
+        entryName,
+        await entries[entryName].text()
+      );
 
       // Clear rows from a previous, interrupted attempt at this entry
       const { error: deleteError } = await ctx.supabase
@@ -212,7 +245,9 @@ export const runImportStep: StepRunner = async (ctx, job, { step, cursor }) => {
           .insert(records.slice(i, i + INSERT_CHUNK));
 
         if (error) {
-          throw new Error(`Error inserting into ${tableName}: ${error.message}`);
+          throw new Error(
+            `Error inserting into ${tableName}: ${error.message}`
+          );
         }
       }
 
@@ -223,7 +258,10 @@ export const runImportStep: StepRunner = async (ctx, job, { step, cursor }) => {
     case 'transform': {
       await runImportRpc(ctx, job, 'transform', cursor.importId, 'users');
       ctx.log('Transformed data');
-      return { step: 'users', cursor: { importId: cursor.importId, offset: 0 } };
+      return {
+        step: 'users',
+        cursor: { importId: cursor.importId, offset: 0 },
+      };
     }
 
     case 'users': {
@@ -247,7 +285,9 @@ export const runImportStep: StepRunner = async (ctx, job, { step, cursor }) => {
         });
 
         if (error && !error.message.includes('already')) {
-          throw new Error(`Creation failed for user ${profile.email}: ${error.message}`);
+          throw new Error(
+            `Creation failed for user ${profile.email}: ${error.message}`
+          );
         } else if (error) {
           ctx.log(`Skipping creation for user ${profile.email}`);
         }
@@ -255,13 +295,19 @@ export const runImportStep: StepRunner = async (ctx, job, { step, cursor }) => {
 
       return (profiles?.length || 0) < USERS_PER_STEP
         ? { step: 'load', cursor: { importId } }
-        : { step: 'users', cursor: { importId, offset: offset + USERS_PER_STEP } };
+        : {
+            step: 'users',
+            cursor: { importId, offset: offset + USERS_PER_STEP },
+          };
     }
 
     case 'load': {
       await runImportRpc(ctx, job, 'load', cursor.importId, 'documents');
       ctx.log('Loaded data');
-      return { step: 'documents', cursor: { importId: cursor.importId, index: 0 } };
+      return {
+        step: 'documents',
+        cursor: { importId: cursor.importId, index: 0 },
+      };
     }
 
     case 'documents': {

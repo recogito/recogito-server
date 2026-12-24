@@ -37,12 +37,37 @@ interface TableSpec {
 const byProject = (q: any, projectId: string) => q.eq('project_id', projectId);
 
 const TABLES: TableSpec[] = [
-  { file: 'annotations.json', table: 'annotations', idKey: 'layerIds', idColumn: 'layer_id' },
-  { file: 'bodies.json', table: 'bodies', idKey: 'layerIds', idColumn: 'layer_id' },
-  { file: 'context_documents.json', table: 'context_documents', idKey: 'contextIds', idColumn: 'context_id' },
-  { file: 'context_users.json', table: 'context_users', idKey: 'contextIds', idColumn: 'context_id' },
+  {
+    file: 'annotations.json',
+    table: 'annotations',
+    idKey: 'layerIds',
+    idColumn: 'layer_id',
+  },
+  {
+    file: 'bodies.json',
+    table: 'bodies',
+    idKey: 'layerIds',
+    idColumn: 'layer_id',
+  },
+  {
+    file: 'context_documents.json',
+    table: 'context_documents',
+    idKey: 'contextIds',
+    idColumn: 'context_id',
+  },
+  {
+    file: 'context_users.json',
+    table: 'context_users',
+    idKey: 'contextIds',
+    idColumn: 'context_id',
+  },
   { file: 'contexts.json', table: 'contexts', filter: byProject },
-  { file: 'documents.json', table: 'documents', idKey: 'documentIds', idColumn: 'id' },
+  {
+    file: 'documents.json',
+    table: 'documents',
+    idKey: 'documentIds',
+    idColumn: 'id',
+  },
   {
     file: 'group_users.json',
     table: 'group_users',
@@ -50,14 +75,42 @@ const TABLES: TableSpec[] = [
     idColumn: 'type_id',
     filter: (q) => q.eq('group_type', 'project'),
   },
-  { file: 'layer_contexts.json', table: 'layer_contexts', idKey: 'layerIds', idColumn: 'layer_id' },
-  { file: 'layer_groups.json', table: 'layer_groups', idKey: 'layerIds', idColumn: 'layer_id' },
+  {
+    file: 'layer_contexts.json',
+    table: 'layer_contexts',
+    idKey: 'layerIds',
+    idColumn: 'layer_id',
+  },
+  {
+    file: 'layer_groups.json',
+    table: 'layer_groups',
+    idKey: 'layerIds',
+    idColumn: 'layer_id',
+  },
   { file: 'layers.json', table: 'layers', filter: byProject },
-  { file: 'profiles.json', table: 'profiles', idKey: 'userIds', idColumn: 'id' },
-  { file: 'project_documents.json', table: 'project_documents', filter: byProject },
+  {
+    file: 'profiles.json',
+    table: 'profiles',
+    idKey: 'userIds',
+    idColumn: 'id',
+  },
+  {
+    file: 'project_documents.json',
+    table: 'project_documents',
+    filter: byProject,
+  },
   { file: 'project_groups.json', table: 'project_groups', filter: byProject },
-  { file: 'projects.json', table: 'projects', filter: (q, projectId) => q.eq('id', projectId) },
-  { file: 'tag_definitions.json', table: 'tag_definitions', idKey: 'tagDefinitionIds', idColumn: 'id' },
+  {
+    file: 'projects.json',
+    table: 'projects',
+    filter: (q, projectId) => q.eq('id', projectId),
+  },
+  {
+    file: 'tag_definitions.json',
+    table: 'tag_definitions',
+    idKey: 'tagDefinitionIds',
+    idColumn: 'id',
+  },
   {
     file: 'tags.json',
     table: 'tags',
@@ -65,7 +118,12 @@ const TABLES: TableSpec[] = [
     idColumn: 'tag_definition_id',
     filter: (q, projectId) => q.eq('target_id', projectId),
   },
-  { file: 'targets.json', table: 'targets', idKey: 'layerIds', idColumn: 'layer_id' },
+  {
+    file: 'targets.json',
+    table: 'targets',
+    idKey: 'layerIds',
+    idColumn: 'layer_id',
+  },
 ];
 
 // The zip step streams the whole archive in one request and can't be split,
@@ -94,30 +152,61 @@ const resolveIds = async (ctx: Context, projectId: string): Promise<Ids> => {
   const sb = ctx.supabase;
   const idOf = (row: any) => row.id as string;
 
-  const [layerIds, contextIds, projectGroupIds, documentIds, tagDefinitionIds, userIds] =
-    await Promise.all([
-      selectAll(() => sb.from('layers').select('id').eq('project_id', projectId).order('id'), idOf),
-      selectAll(() => sb.from('contexts').select('id').eq('project_id', projectId).order('id'), idOf),
-      selectAll(() => sb.from('project_groups').select('id').eq('project_id', projectId).order('id'), idOf),
-      selectAll(
-        () => sb.from('project_documents').select('id, document_id').eq('project_id', projectId).order('id'),
-        (row) => row.document_id as string
-      ),
-      selectAll(
-        () =>
-          sb
-            .from('tags')
-            .select('id, tag_definition_id, tag_definitions!inner(target_type)')
-            .eq('tag_definitions.target_type', 'project')
-            .eq('target_id', projectId)
-            .order('id'),
-        (row) => row.tag_definition_id as string
-      ),
-      selectAll(
-        () => sb.rpc('get_project_users_rpc', { _project_id: projectId }),
-        (row) => row.user_id as string
-      ),
-    ]);
+  const [
+    layerIds,
+    contextIds,
+    projectGroupIds,
+    documentIds,
+    tagDefinitionIds,
+    userIds,
+  ] = await Promise.all([
+    selectAll(
+      () =>
+        sb.from('layers').select('id').eq('project_id', projectId).order('id'),
+      idOf
+    ),
+    selectAll(
+      () =>
+        sb
+          .from('contexts')
+          .select('id')
+          .eq('project_id', projectId)
+          .order('id'),
+      idOf
+    ),
+    selectAll(
+      () =>
+        sb
+          .from('project_groups')
+          .select('id')
+          .eq('project_id', projectId)
+          .order('id'),
+      idOf
+    ),
+    selectAll(
+      () =>
+        sb
+          .from('project_documents')
+          .select('id, document_id')
+          .eq('project_id', projectId)
+          .order('id'),
+      (row) => row.document_id as string
+    ),
+    selectAll(
+      () =>
+        sb
+          .from('tags')
+          .select('id, tag_definition_id, tag_definitions!inner(target_type)')
+          .eq('tag_definitions.target_type', 'project')
+          .eq('target_id', projectId)
+          .order('id'),
+      (row) => row.tag_definition_id as string
+    ),
+    selectAll(
+      () => sb.rpc('get_project_users_rpc', { _project_id: projectId }),
+      (row) => row.user_id as string
+    ),
+  ]);
 
   const unique = (ids: string[]) => [...new Set(ids.filter(Boolean))];
 
@@ -132,7 +221,12 @@ const resolveIds = async (ctx: Context, projectId: string): Promise<Ids> => {
 };
 
 /** A JSON array assembled from the comma-joined part files of one table. */
-const jsonArrayStream = (ctx: Context, jobId: string, file: string, partCount: number) => {
+const jsonArrayStream = (
+  ctx: Context,
+  jobId: string,
+  file: string,
+  partCount: number
+) => {
   const encoder = new TextEncoder();
 
   async function* chunks() {
@@ -142,7 +236,10 @@ const jsonArrayStream = (ctx: Context, jobId: string, file: string, partCount: n
       const { data, error } = await ctx.supabase.storage
         .from('jobs')
         .download(partPath(jobId, file, n));
-      if (error) throw new Error(`Error reading export part ${file}/${n}: ${error.message}`);
+      if (error)
+        throw new Error(
+          `Error reading export part ${file}/${n}: ${error.message}`
+        );
 
       const text = await data.text();
       if (text) {
@@ -156,7 +253,11 @@ const jsonArrayStream = (ctx: Context, jobId: string, file: string, partCount: n
   return ReadableStream.from(chunks());
 };
 
-async function* documentFiles(ctx: Context, documentIds: string[], lastModified: Date) {
+async function* documentFiles(
+  ctx: Context,
+  documentIds: string[],
+  lastModified: Date
+) {
   for (let i = 0; i < documentIds.length; i += ID_CHUNK) {
     const { data: documents, error } = await ctx.supabase
       .from('documents')
@@ -178,7 +279,9 @@ async function* documentFiles(ctx: Context, documentIds: string[], lastModified:
           ctx.log(`Skipping IIIF document ${doc.id}: no url in meta_data`);
           continue;
         }
-        resp = await fetch(url.replace('/info.json', '/full/max/0/default.jpg'));
+        resp = await fetch(
+          url.replace('/info.json', '/full/max/0/default.jpg')
+        );
       }
 
       if (!resp) continue;
@@ -194,44 +297,62 @@ async function* documentFiles(ctx: Context, documentIds: string[], lastModified:
   }
 }
 
-const buildZip = async (ctx: Context, job: Job, ids: Ids, parts: Record<string, number>) => {
+const buildZip = async (
+  ctx: Context,
+  job: Job,
+  ids: Ids,
+  parts: Record<string, number>
+) => {
   const lastModified = new Date();
 
   async function* files() {
     for (const { file } of TABLES) {
       yield {
         name: file,
-        input: new Response(jsonArrayStream(ctx, job.id, file, parts[file] || 0)),
+        input: new Response(
+          jsonArrayStream(ctx, job.id, file, parts[file] || 0)
+        ),
         lastModified,
       };
     }
     yield* documentFiles(ctx, ids.documentIds, lastModified);
   }
 
-  const resp = await fetch(`${ctx.supabaseUrl}/storage/v1/object/jobs/${job.id}`, {
-    method: 'POST',
-    headers: {
-      ...storageHeaders(ctx),
-      'Content-Type': 'application/zip',
-      'x-upsert': 'true',
-    },
-    body: makeZip(files()),
-    // @ts-ignore: required for streaming request bodies
-    duplex: 'half',
-  });
+  const resp = await fetch(
+    `${ctx.supabaseUrl}/storage/v1/object/jobs/${job.id}`,
+    {
+      method: 'POST',
+      headers: {
+        ...storageHeaders(ctx),
+        'Content-Type': 'application/zip',
+        'x-upsert': 'true',
+      },
+      body: makeZip(files()),
+      // @ts-expect-error: required for streaming request bodies
+      duplex: 'half',
+    }
+  );
 
   if (!resp.ok) {
-    throw new Error(`Error uploading export: ${resp.status} ${await resp.text()}`);
+    throw new Error(
+      `Error uploading export: ${resp.status} ${await resp.text()}`
+    );
   }
 };
 
-const removeParts = async (ctx: Context, jobId: string, parts: Record<string, number>) => {
+const removeParts = async (
+  ctx: Context,
+  jobId: string,
+  parts: Record<string, number>
+) => {
   const paths = Object.entries(parts).flatMap(([file, count]) =>
     Array.from({ length: count }, (_, n) => partPath(jobId, file, n))
   );
 
   for (let i = 0; i < paths.length; i += 500) {
-    const { error } = await ctx.supabase.storage.from('jobs').remove(paths.slice(i, i + 500));
+    const { error } = await ctx.supabase.storage
+      .from('jobs')
+      .remove(paths.slice(i, i + 500));
     if (error) ctx.log(`Error removing export parts: ${error.message}`);
   }
 };
@@ -247,7 +368,10 @@ export const runExportStep: StepRunner = async (ctx, job, { step, cursor }) => {
       ctx.log(
         `Resolved ${ids.layerIds.length} layers, ${ids.documentIds.length} documents, ${ids.userIds.length} users`
       );
-      return { step: 'tables', cursor: { ids, t: 0, chunk: 0, page: 0, parts: {} } };
+      return {
+        step: 'tables',
+        cursor: { ids, t: 0, chunk: 0, page: 0, parts: {} },
+      };
     }
 
     case 'tables': {
@@ -264,7 +388,10 @@ export const runExportStep: StepRunner = async (ctx, job, { step, cursor }) => {
         return { step: 'zip', cursor: { ids, parts } };
       }
 
-      const nextTable = { step: 'tables', cursor: { ids, t: t + 1, chunk: 0, page: 0, parts } };
+      const nextTable = {
+        step: 'tables',
+        cursor: { ids, t: t + 1, chunk: 0, page: 0, parts },
+      };
 
       let query: any = ctx.supabase.from(spec.table).select().order('id');
 
@@ -277,34 +404,58 @@ export const runExportStep: StepRunner = async (ctx, job, { step, cursor }) => {
       }
       if (spec.filter) query = spec.filter(query, projectId);
 
-      const { data: rows, error } = await query.range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
-      if (error) throw new Error(`Failed to export ${spec.file}: ${error.message}`);
+      const { data: rows, error } = await query.range(
+        page * PAGE_SIZE,
+        (page + 1) * PAGE_SIZE - 1
+      );
+      if (error)
+        throw new Error(`Failed to export ${spec.file}: ${error.message}`);
 
       const n = parts[spec.file] || 0;
       if (rows.length > 0) {
         const text = rows.map((r: unknown) => JSON.stringify(r)).join(',');
         const { error: uploadError } = await ctx.supabase.storage
           .from('jobs')
-          .upload(partPath(job.id, spec.file, n), new Blob([text], { type: 'application/json' }), {
-            upsert: true,
-          });
-        if (uploadError) throw new Error(`Error writing export part: ${uploadError.message}`);
+          .upload(
+            partPath(job.id, spec.file, n),
+            new Blob([text], { type: 'application/json' }),
+            {
+              upsert: true,
+            }
+          );
+        if (uploadError)
+          throw new Error(`Error writing export part: ${uploadError.message}`);
       }
-      const nextParts = rows.length > 0 ? { ...parts, [spec.file]: n + 1 } : parts;
+      const nextParts =
+        rows.length > 0 ? { ...parts, [spec.file]: n + 1 } : parts;
 
-      ctx.log(`Exported ${rows.length} rows from ${spec.table} (chunk ${chunk}, page ${page})`);
+      ctx.log(
+        `Exported ${rows.length} rows from ${spec.table} (chunk ${chunk}, page ${page})`
+      );
 
       if (rows.length === PAGE_SIZE) {
-        return { step: 'tables', cursor: { ids, t, chunk, page: page + 1, parts: nextParts } };
+        return {
+          step: 'tables',
+          cursor: { ids, t, chunk, page: page + 1, parts: nextParts },
+        };
       }
       if (spec.idKey && (chunk + 1) * ID_CHUNK < idList.length) {
-        return { step: 'tables', cursor: { ids, t, chunk: chunk + 1, page: 0, parts: nextParts } };
+        return {
+          step: 'tables',
+          cursor: { ids, t, chunk: chunk + 1, page: 0, parts: nextParts },
+        };
       }
-      return { ...nextTable, cursor: { ...nextTable.cursor, parts: nextParts } };
+      return {
+        ...nextTable,
+        cursor: { ...nextTable.cursor, parts: nextParts },
+      };
     }
 
     case 'zip': {
-      const { ids, parts } = cursor as { ids: Ids; parts: Record<string, number> };
+      const { ids, parts } = cursor as {
+        ids: Ids;
+        parts: Record<string, number>;
+      };
       await buildZip(ctx, job, ids, parts);
       await removeParts(ctx, job.id, parts);
       ctx.log('Export complete');

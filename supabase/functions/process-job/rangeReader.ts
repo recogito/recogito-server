@@ -36,7 +36,10 @@ class StorageRangeReader {
 
   async read(offset: number, size: number) {
     const resp = await fetch(this.#url, {
-      headers: { ...this.#headers, Range: `bytes=${offset}-${offset + size - 1}` },
+      headers: {
+        ...this.#headers,
+        Range: `bytes=${offset}-${offset + size - 1}`,
+      },
     });
     if (resp.status !== 206) {
       await resp.body?.cancel();
