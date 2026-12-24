@@ -6,9 +6,7 @@
   "jsxSingleQuote": true,
   "overrides": [
     {
-      "files": [
-        "**/*.mjs"
-      ],
+      "files": ["**/*.mjs"],
       "options": {
         "singleQuote": true
       }

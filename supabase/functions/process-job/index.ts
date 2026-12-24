@@ -11,9 +11,20 @@
 // mid-step, the message lease expires and the next invocation retries from the
 // last saved step.
 
-import { type Context, createContext, type Job, type JobState, type StepRunner } from './context.ts';
+import {
+  type Context,
+  createContext,
+  type Job,
+  type JobState,
+  type StepRunner,
+} from './context.ts';
 import { EXPORT_FRESH_STEPS, runExportStep } from './exportProject.ts';
 import { runImportStep } from './importProject.ts';
+
+// Provided by the Supabase edge runtime
+declare const EdgeRuntime: {
+  waitUntil: (promise: Promise<unknown>) => void;
+};
 
 // Stay well under the platform wall-clock limit (150s on supabase.com free,
 // 400s paid; configurable when self-hosting).
@@ -28,7 +39,9 @@ const MAX_STALLS = Number(Deno.env.get('JOB_WORKER_MAX_STALLS') ?? 5);
 // Some steps can't be split and need a whole invocation's wall clock. They
 // only start if the invocation is at most this old; otherwise the job is
 // handed to a fresh invocation.
-const FRESH_WINDOW_MS = Number(Deno.env.get('JOB_WORKER_FRESH_WINDOW_MS') ?? 10_000);
+const FRESH_WINDOW_MS = Number(
+  Deno.env.get('JOB_WORKER_FRESH_WINDOW_MS') ?? 10_000
+);
 
 interface Runner {
   run: StepRunner;
@@ -52,7 +65,11 @@ interface Clock {
   timeLeft: () => number;
 }
 
-const updateJob = async (ctx: Context, id: string, values: Partial<Job> & { job_error?: string | null }) => {
+const updateJob = async (
+  ctx: Context,
+  id: string,
+  values: Partial<Job> & { job_error?: string | null }
+) => {
   const { error } = await ctx.supabase.from('jobs').update(values).eq('id', id);
   if (error) throw new Error(`Error updating job ${id}: ${error.message}`);
 };
@@ -69,7 +86,11 @@ const processMessage = async (msg: Message, clock: Clock): Promise<boolean> => {
   const jobId = msg.message?.job_id;
   const ctx = createContext(jobId);
 
-  const { data: job, error } = await ctx.supabase.from('jobs').select().eq('id', jobId).maybeSingle<Job>();
+  const { data: job, error } = await ctx.supabase
+    .from('jobs')
+    .select()
+    .eq('id', jobId)
+    .maybeSingle<Job>();
 
   if (error) throw new Error(`Error reading job ${jobId}: ${error.message}`);
 
@@ -79,11 +100,15 @@ const processMessage = async (msg: Message, clock: Clock): Promise<boolean> => {
   }
 
   const { run, freshSteps } = RUNNERS[job.job_type];
-  const needsFresh = (step: string | null) => step !== null && !!freshSteps?.has(step);
+  const needsFresh = (step: string | null) =>
+    step !== null && !!freshSteps?.has(step);
   let state: JobState = { step: job.job_step, cursor: job.job_cursor || {} };
 
   // Hand back without counting a stall: no step was attempted
-  if (clock.timeLeft() <= 0 || (needsFresh(state.step) && clock.elapsed() > FRESH_WINDOW_MS)) {
+  if (
+    clock.timeLeft() <= 0 ||
+    (needsFresh(state.step) && clock.elapsed() > FRESH_WINDOW_MS)
+  ) {
     ctx.log(`Deferring step ${state.step ?? 'start'} to a fresh invocation`);
     await release(ctx, msg.msg_id);
     return true;
@@ -102,7 +127,10 @@ const processMessage = async (msg: Message, clock: Clock): Promise<boolean> => {
 
   // Counted before the step runs, so an invocation killed mid-step still
   // counts. Reset to 0 whenever a step finishes.
-  await updateJob(ctx, job.id, { job_status: 'PROCESSING', job_stalls: stalls + 1 });
+  await updateJob(ctx, job.id, {
+    job_status: 'PROCESSING',
+    job_stalls: stalls + 1,
+  });
 
   try {
     // Always run at least one step (time was checked above)
@@ -111,12 +139,21 @@ const processMessage = async (msg: Message, clock: Clock): Promise<boolean> => {
       state = await run(ctx, job, state);
 
       if (state.step === null) {
-        await updateJob(ctx, job.id, { job_status: 'COMPLETE', job_step: null, job_cursor: {}, job_stalls: 0 });
+        await updateJob(ctx, job.id, {
+          job_status: 'COMPLETE',
+          job_step: null,
+          job_cursor: {},
+          job_stalls: 0,
+        });
         await archive(ctx, msg.msg_id);
         return false;
       }
 
-      await updateJob(ctx, job.id, { job_step: state.step, job_cursor: state.cursor, job_stalls: 0 });
+      await updateJob(ctx, job.id, {
+        job_step: state.step,
+        job_cursor: state.cursor,
+        job_stalls: 0,
+      });
 
       if (clock.timeLeft() <= 0 || needsFresh(state.step)) break;
     }
@@ -148,7 +185,9 @@ const drainQueue = async () => {
   // A yielded message is visible again at once, so stop after a yield rather
   // than read it straight back; the hand-off below picks it up.
   while (!yielded && clock.timeLeft() > 0) {
-    const { data, error } = await ctx.supabase.rpc('job_queue_read', { _vt: LEASE_SECONDS });
+    const { data, error } = await ctx.supabase.rpc('job_queue_read', {
+      _vt: LEASE_SECONDS,
+    });
     if (error) {
       console.error(`Error reading job queue: ${error.message}`);
       return;
@@ -162,7 +201,9 @@ const drainQueue = async () => {
     } catch (e) {
       // Infrastructure error (DB unreachable etc.): leave the message leased so
       // it is retried when the lease expires.
-      console.error(`Error processing message ${msg.msg_id}: ${(e as Error).message}`);
+      console.error(
+        `Error processing message ${msg.msg_id}: ${(e as Error).message}`
+      );
     }
   }
 
@@ -178,7 +219,6 @@ Deno.serve((req) => {
     return new Response('Method not allowed', { status: 405 });
   }
 
-  // @ts-ignore: EdgeRuntime is provided by the Supabase edge runtime
   EdgeRuntime.waitUntil(drainQueue());
 
   return new Response(JSON.stringify({ accepted: true }), {

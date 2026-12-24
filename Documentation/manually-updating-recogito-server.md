@@ -1,5 +1,7 @@
 ## Manually updating the Recogito Server
 
+> If you installed with [recogito-studio](https://github.com/recogito/recogito-studio), use its `upgrade.sh` script instead of these steps. See the [upgrade guide](https://recogitostudio.org/guides/self-hosting/#upgrading).
+
 Updating the recogito server manually in a self-hosted environment requires this repository and the [Supabase CLI](https://supabase.com/docs/guides/cli).
 
 After installing the CLI:
